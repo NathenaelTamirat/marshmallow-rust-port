@@ -103,3 +103,59 @@ jobs:
         env:
           # Absolute: isolated scenarios run in child processes with a different cwd.
           PYTHONPATH: ${{ github.workspace }}/python
+
+  native:
+    name: Native engine (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: macos-latest
+            python: "3.12"
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch upstream marshmallow at the pinned revision
+        run: |
+          git init -q ../marshmallow
+          git -C ../marshmallow fetch -q --depth 1 https://github.com/marshmallow-code/marshmallow "$(cat docs/ORIGINAL_COMMIT.txt)"
+          git -C ../marshmallow checkout -q FETCH_HEAD
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.94.1"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: py${{ matrix.python }}
+      - name: Build and install the wheel
+        run: |
+          python -m pip install maturin pytest simplejson hypothesis
+          maturin build --release --interpreter python --out dist
+          python -m pip install dist/*.whl
+      - name: Report engine status
+        run: python -c "import marshmallow.schema as s; print('native engine active:', s._NATIVE, '|', s._NATIVE_UNAVAILABLE_REASON)"
+      - name: Upstream suite (native, default tiering)
+        run: python -m pytest -q tests
+      - name: Upstream suite (native, eager)
+        run: python -m pytest -q tests
+        env:
+          MARSHMALLOW_NATIVE_EAGER: "1"
+      - name: Upstream suite (native disabled)
+        run: python -m pytest -q tests
+        env:
+          MARSHMALLOW_NATIVE: "0"
+      - name: Native regression tests
+        run: python -m pytest -q python_tests_native
+      - name: Differential suite
+        run: python -m pytest -q difftest
+      - name: Check that Rust code runs
+        if: matrix.python != '3.11'
+        run: python difftest/native_usage_check.py

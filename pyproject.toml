@@ -1,3 +1,7 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
 [project]
 name = "marshmallow"
 version = "4.4.0"
@@ -42,6 +46,8 @@ docs = [
 tests = ["pytest", "simplejson"]
 lint = ["pre-commit>=3.5,<5.0"]
 mypy = ["mypy>=1.14.1", "types-simplejson"]
+build = ["maturin>=1.9,<2"]
+difftest = ["hypothesis"]  # port-only: differential tests against the original
 dev = [
   { include-group = "tests" },
   { include-group = "lint" },
@@ -49,6 +55,23 @@ dev = [
   "tox",
   "tox-uv",
 ]
+
+[tool.maturin]
+manifest-path = "crates/marshmallow-py/Cargo.toml"
+python-source = "python"
+module-name = "marshmallow._native"
+features = ["extension-module"]
+# sdist contents mirror the original's [tool.flit.sdist] include list
+include = [
+  { path = "docs/**/*", format = "sdist" },
+  { path = "tests/**/*", format = "sdist" },
+  { path = "CHANGELOG.rst", format = "sdist" },
+  { path = "SECURITY.md", format = "sdist" },
+  { path = "NOTICE", format = "sdist" },
+  { path = "tox.ini", format = "sdist" },
+]
+exclude = [{ path = "docs/_build/**/*", format = "sdist" }]
+
 
 [tool.ruff]
 # port layout: the package lives in python/ (original: src/)
