@@ -11,6 +11,7 @@ import inspect
 import ipaddress
 import json
 import operator
+import os as _os
 import typing
 import uuid
 from abc import ABCMeta
@@ -561,6 +562,10 @@ class Schema(metaclass=SchemaMeta):
         .. versionchanged:: 3.0.0rc9
             Validation no longer occurs upon serialization.
         """
+        if _NATIVE:
+            native_result = _native_dump(self, obj, many)
+            if native_result is not _FALLBACK:
+                return native_result
         many = self.many if many is None else bool(many)
         if self._hooks[PRE_DUMP]:
             processed_obj = self._invoke_dump_processors(
@@ -731,6 +736,10 @@ class Schema(metaclass=SchemaMeta):
             A :exc:`ValidationError <marshmallow.exceptions.ValidationError>` is raised
             if invalid data are passed.
         """
+        if _NATIVE:
+            native_result = _native_load(self, data, many, partial, unknown)
+            if native_result is not _FALLBACK:
+                return native_result
         return self._do_load(
             data, many=many, partial=partial, unknown=unknown, postprocess=True
         )
@@ -831,6 +840,10 @@ class Schema(metaclass=SchemaMeta):
             will be ignored. Use dot delimiters to specify nested fields.
         :return: A dictionary of validation errors.
         """
+        if _NATIVE:
+            native_result = _native_validate(self, data, many, partial)
+            if native_result is not _FALLBACK:
+                return native_result
         try:
             self._do_load(data, many=many, partial=partial, postprocess=False)
         except ValidationError as exc:
@@ -864,6 +877,12 @@ class Schema(metaclass=SchemaMeta):
         :param postprocess: Whether to run post_load methods.
         :return: Deserialized data
         """
+        if _NATIVE:
+            native_result = _native_do_load(
+                self, data, many, partial, unknown, postprocess
+            )
+            if native_result is not _FALLBACK:
+                return native_result
         error_store = ErrorStore()
         errors: dict[str, list[str]] = {}
         many = self.many if many is None else bool(many)
@@ -1251,3 +1270,62 @@ class Schema(metaclass=SchemaMeta):
 
 
 BaseSchema = Schema  # for backwards compatibility
+
+
+# Native execution engine (marshmallow._native). Set MARSHMALLOW_NATIVE=0 to force the
+# pure-Python implementation above. The engine is only compiled for GIL-enabled CPython >= 3.12
+# (elsewhere ``_native.AVAILABLE`` is False, see crates/marshmallow-py/VERSIONS.md); if the
+# extension is missing, fails to load or fails to initialise, the Python implementation runs.
+_NATIVE = False
+_FALLBACK: typing.Any = object()
+#: Why the native engine is not in use (None when it is).
+_NATIVE_UNAVAILABLE_REASON: str | None = "disabled by MARSHMALLOW_NATIVE=0"
+# Bound by _load_native() (only read when _NATIVE is True).
+_native_dump: typing.Callable[..., typing.Any]
+_native_load: typing.Callable[..., typing.Any]
+_native_do_load: typing.Callable[..., typing.Any]
+_native_validate: typing.Callable[..., typing.Any]
+
+
+def _load_native() -> str | None:
+    global _NATIVE, _FALLBACK  # noqa: PLW0603
+    global _native_dump, _native_load, _native_do_load, _native_validate  # noqa: PLW0603
+    try:
+        # import_module (not ``from marshmallow import _native``) so that a
+        # missing extension reports "No module named ..." rather than the
+        # misleading "partially initialized module" message.
+        import importlib  # noqa: PLC0415
+
+        _native = importlib.import_module("marshmallow._native")
+    except Exception as exc:  # noqa: BLE001  (ImportError, or any error raised while loading)
+        return f"marshmallow._native could not be imported: {exc!r}"
+    if not getattr(_native, "AVAILABLE", False):
+        return getattr(_native, "UNAVAILABLE_REASON", None) or "unavailable"
+    import sys  # noqa: PLC0415
+
+    from marshmallow import constants, exceptions, utils, validate  # noqa: PLC0415
+
+    try:
+        fallback = _native._init(
+            {
+                "schema": sys.modules[__name__],
+                "fields": ma_fields,
+                "validate": validate,
+                "utils": utils,
+                "constants": constants,
+                "exceptions": exceptions,
+            }
+        )
+    except Exception as exc:  # noqa: BLE001
+        return f"marshmallow._native failed to initialise: {exc!r}"
+    _native_dump = _native.dump
+    _native_load = _native.load
+    _native_do_load = _native.do_load
+    _native_validate = _native.validate
+    _FALLBACK = fallback
+    _NATIVE = True
+    return None
+
+
+if _os.environ.get("MARSHMALLOW_NATIVE", "1") != "0":
+    _NATIVE_UNAVAILABLE_REASON = _load_native()
