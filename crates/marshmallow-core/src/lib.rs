@@ -26,4 +26,5 @@
 
 #[doc(hidden)]
 pub mod generated;
+pub mod number;
 pub mod pyunicode;
