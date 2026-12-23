@@ -1,0 +1,173 @@
+{
+ "marshmallow": {
+  "internal": [
+   "marshmallow.constants",
+   "marshmallow.decorators",
+   "marshmallow.exceptions",
+   "marshmallow.fields",
+   "marshmallow.schema"
+  ],
+  "stdlib": [],
+  "type_checking_only": []
+ },
+ "marshmallow.class_registry": {
+  "internal": [
+   "marshmallow.exceptions"
+  ],
+  "stdlib": [
+   "typing"
+  ],
+  "type_checking_only": [
+   "marshmallow"
+  ]
+ },
+ "marshmallow.constants": {
+  "internal": [],
+  "stdlib": [
+   "typing"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.decorators": {
+  "internal": [],
+  "stdlib": [
+   "collections",
+   "functools",
+   "typing"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.error_store": {
+  "internal": [
+   "marshmallow.exceptions"
+  ],
+  "stdlib": [],
+  "type_checking_only": []
+ },
+ "marshmallow.exceptions": {
+  "internal": [],
+  "stdlib": [
+   "typing"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.experimental": {
+  "internal": [],
+  "stdlib": [],
+  "type_checking_only": []
+ },
+ "marshmallow.experimental.context": {
+  "internal": [],
+  "stdlib": [
+   "contextlib",
+   "contextvars",
+   "types",
+   "typing"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.fields": {
+  "internal": [
+   "marshmallow.class_registry",
+   "marshmallow.constants",
+   "marshmallow.exceptions",
+   "marshmallow.schema",
+   "marshmallow.types",
+   "marshmallow.utils",
+   "marshmallow.validate"
+  ],
+  "stdlib": [
+   "abc",
+   "collections",
+   "collections.abc",
+   "copy",
+   "datetime",
+   "decimal",
+   "email.utils",
+   "enum",
+   "ipaddress",
+   "math",
+   "numbers",
+   "typing",
+   "uuid"
+  ],
+  "type_checking_only": [
+   "marshmallow.schema"
+  ],
+  "deferred": [
+   "marshmallow.schema"
+  ]
+ },
+ "marshmallow.orderedset": {
+  "internal": [],
+  "stdlib": [
+   "collections.abc"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.schema": {
+  "internal": [
+   "marshmallow.class_registry",
+   "marshmallow.constants",
+   "marshmallow.decorators",
+   "marshmallow.error_store",
+   "marshmallow.exceptions",
+   "marshmallow.fields",
+   "marshmallow.orderedset",
+   "marshmallow.types",
+   "marshmallow.utils"
+  ],
+  "stdlib": [
+   "abc",
+   "collections",
+   "collections.abc",
+   "copy",
+   "datetime",
+   "decimal",
+   "functools",
+   "inspect",
+   "ipaddress",
+   "itertools",
+   "json",
+   "operator",
+   "typing",
+   "uuid"
+  ],
+  "type_checking_only": [
+   "marshmallow.fields"
+  ]
+ },
+ "marshmallow.types": {
+  "internal": [],
+  "stdlib": [
+   "typing"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.utils": {
+  "internal": [
+   "marshmallow.constants"
+  ],
+  "stdlib": [
+   "collections.abc",
+   "datetime",
+   "inspect",
+   "typing"
+  ],
+  "type_checking_only": []
+ },
+ "marshmallow.validate": {
+  "internal": [
+   "marshmallow.exceptions"
+  ],
+  "stdlib": [
+   "abc",
+   "operator",
+   "re",
+   "typing"
+  ],
+  "type_checking_only": [
+   "marshmallow.types"
+  ]
+ }
+}
