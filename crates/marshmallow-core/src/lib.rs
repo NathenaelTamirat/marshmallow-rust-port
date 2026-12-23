@@ -24,3 +24,6 @@
 // `is_multiple_of` needs Rust 1.87; the workspace MSRV is 1.80.
 #![allow(unknown_lints, clippy::manual_is_multiple_of)]
 
+#[doc(hidden)]
+pub mod generated;
+pub mod pyunicode;
