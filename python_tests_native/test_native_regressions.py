@@ -744,6 +744,31 @@ def test_fromisoformat_offsets_match_cpython(field_cls, value):
     assert native == python
 
 
+@native_only
+@pytest.mark.parametrize(
+    ("field_cls", "value"),
+    [
+        # empty fraction: accepted by 3.12, 3.13.12 and 3.14.3, rejected by 3.13.18 and 3.14.11
+        (fields.Time, "00:00:00.Z"),
+        (fields.Time, "00:00:00,+01:00"),
+        (fields.DateTime, "2020-01-01T00:00:00.Z"),
+        (fields.DateTime, "2020-01-01T00:00:00,+01:00"),
+    ],
+)
+def test_fromisoformat_empty_fraction_matches_cpython(field_cls, value):
+    class S(Schema):
+        d = field_cls()
+
+    def run():
+        try:
+            return ("ok", S().load({"d": value}))
+        except ValidationError as exc:
+            return ("err", exc.messages, type(exc.__cause__), str(exc.__cause__))
+
+    native, python = both(run)
+    assert native == python
+
+
 # ----------------------------------------------------------------- containers: inner fields swapped mid-iteration
 # The reference reads ``self.inner`` / ``self.key_field`` / ``self.value_field`` for every item, so
 # a field replaced by user code while the container iterates applies from the next item on.

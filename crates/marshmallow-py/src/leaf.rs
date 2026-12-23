@@ -451,9 +451,11 @@ pub fn iso_parse<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     use marshmallow_core::temporal as t;
     use pyo3::types::{PyDate, PyTime};
-    // The native ISO parser implements the CPython 3.12-3.14 grammar. 3.15 changed it (e.g.
-    // UTC offsets with minutes >= 60 are rejected), so from 3.15 on CPython parses.
-    if CORE_TEMPORAL && !cfg!(Py_3_15) && is_exact_str(value) {
+    // The native ISO parser implements the CPython 3.12 grammar. Later versions changed it, even
+    // in patch releases: 3.13.18 and 3.14.11 reject an empty fraction ("00:00:00.Z") that 3.13.12
+    // and 3.14.3 accept, 3.14 accepts hour 24 and 3.15 rejects UTC offsets with minutes >= 60.
+    // So from 3.13 on CPython parses.
+    if CORE_TEMPORAL && !cfg!(Py_3_13) && is_exact_str(value) {
         if let Ok(s) = value.cast::<PyString>().map_err(PyErr::from)?.to_str() {
             match which {
                 0 => {
