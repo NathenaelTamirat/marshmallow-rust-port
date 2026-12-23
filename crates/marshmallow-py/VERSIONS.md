@@ -61,14 +61,17 @@ Version-dependent *behaviour* of CPython that the engine mirrors:
 
 | Behaviour | Versions | Handling |
 |---|---|---|
-| `time`/`datetime.fromisoformat` accept hour 24 (`24:00` -> 00:00 / next day) | >= 3.14 | the native ISO parser rejects it, and every native parse failure is re-done by CPython (exact result and error) |
-| `fromisoformat` rejects UTC offsets with minutes >= 60 (`-0060`) | >= 3.15 | the native ISO parser (3.12-3.14 grammar) is not used on 3.15+ (`cfg!(Py_3_15)`); CPython parses |
+| `fromisoformat` rejects an empty fraction (`00:00:00.Z`, `2020-01-01T00:00:00.Z`) | 3.13.18+, 3.14.11+ (changed in patch releases; 3.13.12 and 3.14.3 accept it) | the native ISO parser (3.12 grammar) is used on 3.12 only (`cfg!(Py_3_13)`); from 3.13 on CPython parses |
+| `time`/`datetime.fromisoformat` accept hour 24 (`24:00` -> 00:00 / next day) | >= 3.14 | CPython parses (see above) |
+| `fromisoformat` rejects UTC offsets with minutes >= 60 (`-0060`) | >= 3.15 | CPython parses (see above) |
 | `strptime`: `%z` matches an empty offset, new `%:z` | >= 3.15 | native strptime failures are re-done by CPython |
 
 These were found by running `difftest` and the hypothesis fuzzers of `python_tests_native` on
 3.14/3.15 and are covered by `test_strptime_matches_cpython_including_error_cause`,
 `test_fromisoformat_matches_cpython_including_error_cause` and
-`test_fromisoformat_offsets_match_cpython`. A side effect on all versions: the `__cause__` of a
+`test_fromisoformat_offsets_match_cpython`. The empty-fraction change was found later by the same
+fuzzer in CI (Linux, CPython 3.13.18 and 3.14.x) and is covered by
+`test_fromisoformat_empty_fraction_matches_cpython`. A side effect on all versions: the `__cause__` of a
 temporal parsing `ValidationError` is now CPython's own `ValueError` (same message).
 
 Nothing else is version-dependent. PyO3 0.30.1 supports CPython 3.9 – 3.15 (3.15 as the newest
