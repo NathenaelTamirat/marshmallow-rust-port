@@ -70,3 +70,28 @@ jobs:
         run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - name: Test
         run: cargo test --workspace --release --locked
+
+  difftest:
+    name: Differential tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch upstream marshmallow at the pinned revision
+        run: |
+          git init -q ../marshmallow
+          git -C ../marshmallow fetch -q --depth 1 https://github.com/marshmallow-code/marshmallow "$(cat docs/ORIGINAL_COMMIT.txt)"
+          git -C ../marshmallow checkout -q FETCH_HEAD
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test dependencies
+        run: python -m pip install pytest simplejson hypothesis
+      - name: Run the differential suite
+        run: python -m pytest -q difftest
+        env:
+          # Absolute: isolated scenarios run in child processes with a different cwd.
+          PYTHONPATH: ${{ github.workspace }}/python
