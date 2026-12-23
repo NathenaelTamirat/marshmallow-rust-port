@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import sys
 from pathlib import Path
@@ -42,6 +43,9 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     make_ref.generate(quiet=True)
+    # On a fresh checkout ``_ref`` did not exist yet when it was put on sys.path, so the
+    # path finder cached it as missing. Drop that negative cache entry.
+    importlib.invalidate_caches()
     config.addinivalue_line("markers", "slow: large payload / stress scenarios")
     try:
         from hypothesis import HealthCheck, settings
