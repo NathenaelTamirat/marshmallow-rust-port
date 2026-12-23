@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/marshmallow-core"]
+members = ["crates/marshmallow-core", "crates/marshmallow-py"]
 
 [workspace.package]
 version = "4.4.0"
