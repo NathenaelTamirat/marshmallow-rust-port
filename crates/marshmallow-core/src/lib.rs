@@ -27,4 +27,5 @@
 #[doc(hidden)]
 pub mod generated;
 pub mod number;
+pub mod pyformat;
 pub mod pyunicode;
