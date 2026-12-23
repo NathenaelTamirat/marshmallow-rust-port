@@ -550,8 +550,12 @@ def main() -> int:
     inv.items.sort(key=lambda i: (i["module"], i["line"], i["qualname"], i["kind"]))
     for n, i in enumerate(inv.items, 1):
         i["id"] = f"PY-{n:04d}"
+    # Keep the generated files machine-independent: never embed the local checkout path.
+    for i in inv.items:
+        if isinstance(i.get("value"), str):
+            i["value"] = i["value"].replace(str(ORIG), "<original>")
     summary = {
-        "original_repo": str(ORIG),
+        "original_repo": "<original>",
         "python": sys.version,
         "marshmallow_version": getattr(marshmallow, "__version__", None) or _dist_version(),
         "counts_by_kind": dict(Counter(i["kind"] for i in inv.items)),
