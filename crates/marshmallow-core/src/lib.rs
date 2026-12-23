@@ -27,6 +27,7 @@
 pub mod errors;
 #[doc(hidden)]
 pub mod generated;
+pub mod ip;
 pub mod number;
 pub mod pyformat;
 pub mod pyunicode;
