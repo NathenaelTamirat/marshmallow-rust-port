@@ -63,6 +63,11 @@ jobs:
         with:
           toolchain: "1.94.1"
           components: rustfmt, clippy
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Create the virtualenv PyO3 builds against (.cargo/config.toml)
+        run: python -m venv .venv
       - uses: Swatinem/rust-cache@v2
       - name: Check formatting
         run: cargo fmt --all --check
@@ -70,6 +75,9 @@ jobs:
         run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - name: Test
         run: cargo test --workspace --release --locked
+        env:
+          # marshmallow-py's test binary links libpython.
+          LD_LIBRARY_PATH: ${{ env.pythonLocation }}/lib
 
   difftest:
     name: Differential tests (Python ${{ matrix.python }})
