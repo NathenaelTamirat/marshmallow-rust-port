@@ -16,6 +16,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
+# The native engine runs the first call of each Schema class on the Python path (tiering)
+# and compiles from the second call. Most scenarios create a class and call it once, so in
+# the default mode they would compare Python with Python. Unless the caller chose a mode,
+# compile on the first call so every scenario exercises the native engine. Isolated child
+# processes inherit this environment. Run with MARSHMALLOW_NATIVE_EAGER=0 to test tiering.
+os.environ.setdefault("MARSHMALLOW_NATIVE_EAGER", "1")
+
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "_ref"))
 
