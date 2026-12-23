@@ -44,3 +44,29 @@ jobs:
           git -C ../marshmallow checkout -q FETCH_HEAD
       - name: Compare checksums of tests/
         run: bash scripts/verify_tests_unmodified.sh
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      CARGO_TERM_COLOR: always
+      # Same optimisation level as the release profile, minus fat LTO, to keep CI builds fast.
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.94.1"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --release --locked
