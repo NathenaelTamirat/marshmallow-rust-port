@@ -31,5 +31,6 @@ pub mod ip;
 pub mod number;
 pub mod pyformat;
 pub mod pyunicode;
+pub mod temporal;
 pub mod uuid;
 pub mod validate;
