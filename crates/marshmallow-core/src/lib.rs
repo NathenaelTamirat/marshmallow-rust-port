@@ -31,3 +31,4 @@ pub mod number;
 pub mod pyformat;
 pub mod pyunicode;
 pub mod uuid;
+pub mod validate;
