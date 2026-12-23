@@ -93,4 +93,5 @@ jobs:
       - name: Run the differential suite
         run: python -m pytest -q difftest
         env:
-          PYTHONPATH: python
+          # Absolute: isolated scenarios run in child processes with a different cwd.
+          PYTHONPATH: ${{ github.workspace }}/python
