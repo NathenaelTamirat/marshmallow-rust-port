@@ -1,0 +1,3 @@
+[env]
+# Build PyO3 against the project venv's CPython 3.12 (not the system 3.9).
+PYO3_PYTHON = { value = ".venv/bin/python", relative = true }
