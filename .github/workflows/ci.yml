@@ -31,3 +31,16 @@ jobs:
         run: python -m pytest -q tests
         env:
           PYTHONPATH: python
+
+  tests-unmodified:
+    name: Vendored tests match upstream
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch upstream marshmallow at the pinned revision
+        run: |
+          git init -q ../marshmallow
+          git -C ../marshmallow fetch -q --depth 1 https://github.com/marshmallow-code/marshmallow "$(cat docs/ORIGINAL_COMMIT.txt)"
+          git -C ../marshmallow checkout -q FETCH_HEAD
+      - name: Compare checksums of tests/
+        run: bash scripts/verify_tests_unmodified.sh
