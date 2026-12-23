@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/marshmallow-core"]
+
+[workspace.package]
+version = "4.4.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.80"
+
+[workspace.dependencies]
+marshmallow-core = { path = "crates/marshmallow-core" }
+regex = "1"
+indexmap = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"   # PyO3 converts Rust panics into Python PanicException; abort would kill the interpreter
+
+[profile.bench]
+inherits = "release"
+debug = true
